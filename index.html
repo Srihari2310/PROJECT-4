@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coffee Rating App</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f8efe8;
+        color: #3b2416;
+      }
+      .container {
+        max-width: 760px;
+        margin: 40px auto;
+        padding: 24px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      }
+      h1 { margin-top: 0; }
+      .item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #e8d8c3;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-bottom: 12px;
+      }
+      .meta { flex: 1; }
+      .vote-btn {
+        background: #7a4b2f;
+        color: white;
+        border: none;
+        padding: 10px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .vote-btn:hover { background: #633d27; }
+      .votes { font-weight: bold; color: #a45b2f; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>☕ Coffee Rating App</h1>
+      <p>Vote for your favorite coffee and see the counts update instantly.</p>
+      <div id="items"></div>
+    </div>
+
+    <script>
+      async function loadItems() {
+        const response = await fetch('/api/items');
+        const items = await response.json();
+        const container = document.getElementById('items');
+        container.innerHTML = '';
+
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'item';
+          row.innerHTML = `
+            <div class="meta">
+              <h3>${item.name}</h3>
+              <p>${item.description}</p>
+              <div class="votes">Votes: ${item.votes}</div>
+            </div>
+            <button class="vote-btn" data-id="${item.id}">Vote</button>
+          `;
+          container.appendChild(row);
+        });
+      }
+
+      document.addEventListener('click', async (event) => {
+        const button = event.target.closest('.vote-btn');
+        if (!button) return;
+
+        const id = Number(button.dataset.id);
+        const response = await fetch('/api/vote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+
+        if (response.ok) {
+          await loadItems();
+        }
+      });
+
+      loadItems();
+    </script>
+  </body>
+</html>
